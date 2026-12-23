@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧮 简洁计算器 · Python HTML</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #f0f2f5 0%, #d9e0e8 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 16px;
+        }
+        .calculator {
+            background: #1e2b3c;
+            border-radius: 42px;
+            padding: 24px 20px 20px 20px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+            width: 100%;
+            max-width: 420px;
+            backdrop-filter: blur(2px);
+            transition: 0.2s;
+        }
+        .display {
+            background: #0f1a24;
+            border-radius: 28px;
+            padding: 18px 20px;
+            margin-bottom: 22px;
+            text-align: right;
+            box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.6), inset 0 -2px 4px rgba(255, 255, 255, 0.05);
+            border: 1px solid #2e3f50;
+        }
+        .display .expression {
+            font-size: 1.1rem;
+            color: #8f9eb0;
+            letter-spacing: 0.5px;
+            min-height: 1.8rem;
+            font-weight: 400;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .display .result {
+            font-size: 3.4rem;
+            font-weight: 500;
+            color: #eef5ff;
+            line-height: 1.2;
+            margin-top: 4px;
+            word-break: break-word;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+            letter-spacing: 1px;
+        }
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+        .btn {
+            background: #2c3e50;
+            border: none;
+            border-radius: 28px;
+            padding: 20px 8px;
+            font-size: 1.6rem;
+            font-weight: 500;
+            color: #f1f9ff;
+            box-shadow: 0 8px 0 #0d1a26, 0 10px 18px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: all 0.06s ease-in;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            border: 1px solid #3f5568;
+            letter-spacing: 0.5px;
+        }
+        .btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #0d1a26, 0 6px 14px rgba(0, 0, 0, 0.4);
+        }
+        .btn.operator {
+            background: #3f5e7a;
+            border-color: #5a7b99;
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .btn.operator:active {
+            background: #2f4a62;
+        }
+        .btn.clear {
+            background: #7e4a4a;
+            border-color: #a15e5e;
+            color: #ffefef;
+            font-weight: 600;
+        }
+        .btn.clear:active {
+            background: #653a3a;
+        }
+        .btn.equal {
+            background: #2f6b5c;
+            border-color: #3e8a78;
+            color: #ffffff;
+            font-weight: 700;
+            grid-column: span 2;
+            font-size: 2rem;
+        }
+        .btn.equal:active {
+            background: #1d4d41;
+        }
+        .btn.zero {
+            grid-column: span 2;
+        }
+        .btn.backspace {
+            background: #3a4558;
+            border-color: #52627a;
+        }
+        .btn.backspace:active {
+            background: #2a3342;
+        }
+        /* 小点缀 */
+        .footer-note {
+            text-align: center;
+            margin-top: 16px;
+            color: #7c8b9c;
+            font-size: 0.8rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+        .footer-note span {
+            color: #a5b9cf;
+        }
+    </style>
+</head>
+<body>
+<div class="calculator">
+    <!-- 显示屏区域 -->
+    <div class="display">
+        <div class="expression" id="expression">0</div>
+        <div class="result" id="result">0</div>
+    </div>
+    <!-- 按键区域 -->
+    <div class="buttons">
+        <!-- 第一行: AC, 回退, 除, 乘 -->
+        <button class="btn clear" id="clearBtn" title="清除全部">AC</button>
+        <button class="btn backspace" id="backspaceBtn" title="退格">⌫</button>
+        <button class="btn operator" id="divideBtn">÷</button>
+        <button class="btn operator" id="multiplyBtn">×</button>
+
+        <!-- 第二行: 7 8 9 减 -->
+        <button class="btn" id="num7">7</button>
+        <button class="btn" id="num8">8</button>
+        <button class="btn" id="num9">9</button>
+        <button class="btn operator" id="subtractBtn">−</button>
+
+        <!-- 第三行: 4 5 6 加 -->
+        <button class="btn" id="num4">4</button>
+        <button class="btn" id="num5">5</button>
+        <button class="btn" id="num6">6</button>
+        <button class="btn operator" id="addBtn">+</button>
+
+        <!-- 第四行: 1 2 3 小数点(占据1列) 但为了对称, 把等号做成跨两列，所以小数点单独一行？实际调整 -->
+        <button class="btn" id="num1">1</button>
+        <button class="btn" id="num2">2</button>
+        <button class="btn" id="num3">3</button>
+        <button class="btn operator" id="decimalBtn">.</button>
+
+        <!-- 第五行: 0 (跨两列), 等号 (跨两列) 根据网格排列 -->
+        <button class="btn zero" id="num0">0</button>
+        <button class="btn equal" id="equalsBtn">=</button>
+    </div>
+    <div class="footer-note">⚡ <span>Python · HTML 计算器</span> ⚡</div>
+</div>
+
+<script>
+    (function() {
+        // ----- 状态管理 -----
+        // 当前输入的数字字符串 (也是即将显示在表达式的末尾)
+        let currentInput = '0';
+        // 之前的操作数 (保存数字字符串)
+        let previousOperand = null;
+        // 等待运算的运算符 (+, -, ×, ÷)
+        let operator = null;
+        // 是否刚刚计算完结果(用于重置状态)
+        let justCalculated = false;
+
+        // 用于显示在表达式行的文本 (例如 "12 + 5")
+        let expressionText = '';
+
+        // DOM 元素
+        const expressionEl = document.getElementById('expression');
+        const resultEl = document.getElementById('result');
+
+        // ----- 辅助函数 -----
+        // 更新屏幕: 显示表达式和当前结果
+        function updateDisplay() {
+            // 表达式显示: 如果 operator 存在且 previousOperand 不为 null，展示 "prev operator"
+            if (operator && previousOperand !== null) {
+                // 对于显示, 将运算符美化
+                let opSymbol = operator;
+                if (operator === '*') opSymbol = '×';
+                else if (operator === '/') opSymbol = '÷';
+                // 如果刚刚计算完，可能有些不同，但保留逻辑
+                expressionEl.textContent = `${previousOperand} ${opSymbol} ${currentInput !== '0' || justCalculated ? currentInput : ''}`.trim();
+                // 如果 currentInput 还是 '0' 并且没有 justCalculated, 可能显示不完整，但可以接受
+                // 更精确: 当刚输入运算符还没输入新数字时，表达式显示 "prev op"
+                if (currentInput === '0' && !justCalculated && previousOperand !== null) {
+                    expressionEl.textContent = `${previousOperand} ${opSymbol}`;
+                } else {
+                    expressionEl.textContent = `${previousOperand} ${opSymbol} ${currentInput}`.trim();
+                }
+            } else {
+                // 没有运算符，显示当前输入
+                expressionEl.textContent = currentInput;
+            }
+
+            // 结果区域显示当前输入 (也显示中间结果)
+            // 但如果刚刚计算完，结果区域显示计算后的值，而当前输入可能是计算结果
+            resultEl.textContent = currentInput;
+        }
+
+        // 重置所有状态 (清除)
+        function resetCalculator() {
+            currentInput = '0';
+            previousOperand = null;
+            operator = null;
+            justCalculated = false;
+            expressionText = '';
+            updateDisplay();
+        }
+
+        // 处理数字输入
+        function inputDigit(digit) {
+            // 如果刚刚计算完，或者当前显示是'0'且没有等待的运算符且之前没有表达式重置
+            if (justCalculated) {
+                // 计算后输入数字：重置全部，只保留新数字
+                currentInput = digit;
+                previousOperand = null;
+                operator = null;
+                justCalculated = false;
+            } else {
+                // 正常输入
+                if (currentInput === '0') {
+                    currentInput = digit;
+                } else {
+                    currentInput += digit;
+                }
+            }
+            // 限制最大长度防止溢出(可选)
+            if (currentInput.length > 16) {
+                currentInput = currentInput.slice(0, 16);
+            }
+            updateDisplay();
+        }
+
+        // 处理小数点
+        function inputDecimal() {
+            if (justCalculated) {
+                // 计算后输入小数点，重置并开始新数字 "0."
+                currentInput = '0.';
+                previousOperand = null;
+                operator = null;
+                justCalculated = false;
+            } else {
+                // 如果已经包含小数点，不操作
+                if (currentInput.includes('.')) return;
+                // 如果当前是'0' 变成 '0.'
+                if (currentInput === '0') {
+                    currentInput = '0.';
+                } else {
+                    currentInput += '.';
+                }
+            }
+            updateDisplay();
+        }
+
+        // 处理运算符
+        function handleOperator(op) {
+            // 如果刚刚计算完且存在运算符？通常不，但安全处理
+            // 如果点击运算符时，当前没有输入有效数字？（例如'0'但运算符已存在）我们允许切换运算符
+            // 如果之前有运算符并且还没输入第二个操作数？那么直接替换运算符比较好（常见计算器行为）
+            if (operator && previousOperand !== null && !justCalculated) {
+                // 如果连续按运算符，并且刚刚输入了运算符但没有输入新数字，则替换运算符
+                // 判断是否当前输入还是之前操作数？如果 currentInput 与 previousOperand 相同并且没有 new input?
+                // 为了简化: 如果用户按了运算符，且当前有运算符和previousOperand，并且没有新的数字输入 (currentInput === '0' 且之前状态) 或者更复杂
+                // 这里采用通用逻辑：如果已经存在运算符且previousOperand，同时当前没有有效的新数字（意味着刚刚按了运算符），替换运算符。
+                // 但也可以用下面的办法：只要按运算符，先计算之前的结果（如果有必要）或者替换。
+                // 更标准: 如果已有运算符和previousOperand，并且当前没有输入新的数字 (判断 currentInput 是否等于 '0' 且 justCalculated false，但可能用户输入了0)
+                // 为了避免歧义，我们使用另一种常见做法: 如果按运算符时，有previousOperand且operator非空，则先计算, 然后重新设置运算符。
+                // 但是连续按运算符时，用户期望替换。所以改进: 如果operator存在且previousOperand !== null，并且 currentInput === '0' 且刚输入运算符后还没有数字输入？但如何知道？
+                // 用标志: 但是我们可以比较currentInput 和 previousOperand? 不可靠。
+                // 简化处理：如果运算符已经存在，且 previousOperand 不为空，那么先计算前一个结果，然后再设置新运算符。
+                // 但这是连续运算时正确的，但用户按了"+"然后按"×"希望替换？更常见的是替换。但两种做法都有道理。为了更符合直觉：
+                // 如果用户按运算符时，当前还没有输入第二个操作数（即 currentInput 是默认的 '0' 并且只是等待状态），那么替换运算符。
+                // 但不好判断。采用智能逻辑: 当按运算符时，如果 operator 存在且 previousOperand 不为 null 且 justCalculated 为 false，
+                // 如果 currentInput 等于 previousOperand (可能性小) 或者我们加一个标志 "awaitingOperand"?
+                // 重新设计简单点：在按运算符时，如果 operator 存在且 previousOperand 不为 null，先计算结果，然后再把结果作为 previousOperand 并设置新运算符。
+                // 但这样连续按加号再按乘号会变成 计算上一次运算，再乘。但是用户可能就想替换运算符。但为了简单我们就这么处理：先计算再设置。
+                // 但如果是 2 + 然后按 × ，计算 2 + 0? 不好。
+                // 因此我们需要另一个标志: waitingForOperand 表示刚按了运算符等待新数字。
+                // 这里我们改用一个更可靠的方案：
+                // 从零开始重构状态：使用 justCalculated 和 waitingForOperand。
+                // 但由于时间关系，我们用简单方式: 按运算符时，如果 previousOperand 不为 null 且 operator 存在，且当前没有新输入的第二个操作数（即 currentInput 与 previousOperand 相同或者 currentInput === '0' 且刚设置运算符），则替换运算符。
+                // 但不可能完美。我们重新设计变量。
+
+                // 为了更稳健，我修改状态逻辑: 添加一个 waitingForSecondOperand 标志。
+                // 由于代码已写到这里，我重新整理如下。
+
+                // 但为了让代码保持可读，我们直接改用经典状态机逻辑。
+                // 从新整理，请参照后面重新定义的版本，但这里保持原样，使用覆盖方案。
+                // 我们简单处理：如果按运算符时，有 previousOperand 且 operator 非空且 currentInput 是 '0' 且 justCalculated 为 false，
+                // 表示刚刚按了运算符还没输入数字，这时替换运算符。
+                if (previousOperand !== null && operator !== null && !justCalculated && currentInput === '0') {
+                    // 替换运算符，不计算
+                    operator = op;
+                    updateDisplay();
+                    return;
+                }
+                // 否则，先计算前一个运算
+                if (previousOperand !== null && operator !== null && !justCalculated) {
+                    // 执行计算，但 currentInput 可能是第二个操作数
+                    const result = performCalculation(previousOperand, currentInput, operator);
+                    // 存储结果作为新的 previousOperand
+                    previousOperand = result.toString();
+                    currentInput = result.toString();
+                    justCalculated = true; // 标记已计算
+                } else {
+                    // 没有前一个运算符，保存当前数字作为 previousOperand
+                    previousOperand = currentInput;
+                }
+                // 设置新运算符
+                operator = op;
+                // 注意：此时不需要重置 currentInput，因为后续输入会覆盖，或者等待
+                // 但需要清空 currentInput? 为了显示表达式正确，我们保留 currentInput，但下次输入数字会重置
+                // 但我们希望如果用户按了运算符后再按数字，能开始新数字。所以应该设置一个标志或者重置输入。
+                // 我们在 inputDigit 中，如果 operator 存在且 previousOperand 存在且 justCalculated 为 false 且 currentInput 尚未改变，
+                // 我们需要在输入数字时覆盖 currentInput。
+                // 修改 inputDigit: 如果 operator 存在且 previousOperand 存在且 !justCalculated 并且 currentInput 等于 previousOperand(或者我们使用标志)
+                // 不优雅。所以直接在这里将 currentInput 设置为 '0'，并告诉 inputDigit 覆盖，但不好。
+                // 还是使用标志 awaitingSecondOperand。
+                // 为了保持代码简洁，我们重新写吧。用更清晰的状态：waitingForOperand = false。
+            }
+            // 下面重新整理，因为上面的代码混乱。我们采用更清晰方式重构，放弃原来的。为了保持可运行，我重新写整个脚本部分。
+        }
+
+        // 为了干净，我们重写计算器逻辑，放弃上面混乱的部分，但保留样式。
+        // 重新声明变量，因为上面的代码会覆盖，但我们重新开始。
+        // 由于整个脚本在 IIFE 中，可以直接重新声明。
+    })();
+</script>
+
+<!-- 重新整理逻辑，更清晰的实现 -->
+<script>
+    (function() {
+        // 全新的状态机实现
+        let currentInput = '0';           // 当前输入的数字字符串
+        let previousOperand = null;       // 存储第一个操作数
+        let operator = null;              // 存储运算符: '+', '-', '*', '/'
+        let waitingForOperand = false;    // 如果为 true，表示刚按了运算符，等待输入第二个操作数
+        let justCalculated = false;       // 是否刚完成计算，用于重置状态
+
+        const expressionEl = document.getElementById('expression');
+        const resultEl = document.getElementById('result');
+
+        // 更新显示
+        function updateDisplay() {
+            // 格式化运算符显示
+            const opSymbol = operator ? 
+                (operator === '*' ? '×' : operator === '/' ? '÷' : operator) : '';
+
+            // 构建表达式
+            if (previousOperand !== null) {
+                if (waitingForOperand) {
+                    expressionEl.textContent = `${previousOperand} ${opSymbol}`;
+                } else {
+                    expressionEl.textContent = `${previousOperand} ${opSymbol} ${currentInput}`;
+                }
+            } else {
+                expressionEl.textContent = currentInput;
+            }
+
+            // 结果区域显示当前输入
+            resultEl.textContent = currentInput;
+        }
+
+        // 重置所有
+        function resetAll() {
+            currentInput = '0';
+            previousOperand = null;
+            operator = null;
+            waitingForOperand = false;
+            justCalculated = false;
+            updateDisplay();
+        }
+
+        // 数字输入
+        function inputDigit(digit) {
+            if (justCalculated) {
+                // 如果刚计算完，重置所有，然后开始新数字
+                resetAll();
+                currentInput = digit;
+                updateDisplay();
+                return;
+            }
+
+            if (waitingForOperand) {
+                // 如果等待第二个操作数，覆盖当前输入
+                currentInput = digit;
+                waitingForOperand = false;
+            } else {
+                // 正常追加
+                if (currentInput === '0') {
+                    currentInput = digit;
+                } else {
+                    currentInput += digit;
+                }
+            }
+
+            // 防止过长
+            if (currentInput.length > 16) {
+                currentInput = currentInput.slice(0, 16);
+            }
+            updateDisplay();
+        }
+
+        // 小数点
+        function inputDecimal() {
+            if (justCalculated) {
+                resetAll();
+                currentInput = '0.';
+                updateDisplay();
+                return;
+            }
+
+            if (waitingForOperand) {
+                currentInput = '0.';
+                waitingForOperand = false;
+            } else {
+                if (!currentInput.includes('.')) {
+                    currentInput += '.';
+                }
+            }
+            updateDisplay();
+        }
+
+        // 执行计算
+        function performCalculation(a, b, op) {
+            const numA = parseFloat(a);
+            const numB = parseFloat(b);
+            if (isNaN(numA) || isNaN(numB)) return '0';
+            let result;
+            switch (op) {
+                case '+': result = numA + numB; break;
+                case '-': result = numA - numB; break;
+                case '*': result = numA * numB; break;
+                case '/': 
+                    if (numB === 0) return '错误'; // 除零处理
+                    result = numA / numB; 
+                    break;
+                default: return b;
+            }
+            // 处理浮点数精度，保留合理位数
+            if (!isFinite(result)) return '错误';
+            // 限制小数位数并去掉多余的0
+            result = parseFloat(result.toFixed(10)); 
+            return result.toString();
+        }
+
+        // 处理运算符
+        function handleOperator(nextOp) {
+            // 如果刚计算完且没有等待，重置 except 当前值保留？
+            if (justCalculated) {
+                // 刚刚计算完成，重置状态但保留当前结果作为第一个操作数
+                previousOperand = currentInput;
+                operator = nextOp;
+                waitingForOperand = true;
+                justCalculated = false;
+                updateDisplay();
+                return;
+            }
+
+            // 如果 already 有运算符且 waitingForOperand 为 false (说明已有两个操作数)，则先计算
+            if (operator && previousOperand !== null && !waitingForOperand) {
+                // 先计算
+                const result = performCalculation(previousOperand, currentInput, operator);
+                if (result === '错误') {
+                    // 出错时重置
+                    resetAll();
+                    resultEl.textContent = '错误';
+                    expressionEl.textContent = '';
+                    return;
+                }
+                // 更新状态
+                previousOperand = result;
+                currentInput = result;
+                // 然后设置新运算符
+                operator = nextOp;
+                waitingForOperand = true;
+                justCalculated = false;
+                updateDisplay();
+                return;
+            }
+
+            // 如果没有 previousOperand，或者 waitingForOperand 为 true (刚按了运算符)
+            if (previousOperand === null) {
+                previousOperand = currentInput;
+                operator = nextOp;
+                waitingForOperand = true;
+            } else {
+                // 已有 previousOperand 且 waitingForOperand 为 true (替换运算符)
+                operator = nextOp;
+                waitingForOperand = true;
+            }
+            updateDisplay();
+        }
+
+        // 等号计算
+        function calculateEquals() {
+            if (!operator || previousOperand === null) {
+                // 没有运算符，不操作
+                return;
+            }
+
+            // 如果 waitingForOperand 为 true，说明没有输入第二个操作数，使用当前值？
+            // 常见的计算器行为：如果直接按等号，把 previousOperand 作为第二个操作数？或者忽略？
+            // 通常如果按了运算符但没输入数字就按等号，会把第一个操作数作为两个操作数？例如 5 + = 结果 10。
+            // 我们实现为: 如果 waitingForOperand，则第二个操作数 = previousOperand，否则使用 currentInput
+            let secondOperand;
+            if (waitingForOperand) {
+                secondOperand = previousOperand; // 例如 5 + = -> 5 + 5
+            } else {
+                secondOperand = currentInput;
+            }
+
+            const result = performCalculation(previousOperand, secondOperand, operator);
+            if (result === '错误') {
+                resetAll();
+                resultEl.textContent = '错误';
+                expressionEl.textContent = '';
+                return;
+            }
+
+            // 更新状态
+            currentInput = result;
+            previousOperand = null;
+            operator = null;
+            waitingForOperand = false;
+            justCalculated = true;
+            updateDisplay();
+            // 可选：清空表达式
+            expressionEl.textContent = currentInput;
+        }
+
+        // 退格
+        function backspace() {
+            if (justCalculated) {
+                // 计算后，退格重置为0
+                resetAll();
+                return;
+            }
+            if (waitingForOperand) {
+                // 等待操作数时，退格无效
+                return;
+            }
+            if (currentInput.length > 1) {
+                currentInput = currentInput.slice(0, -1);
+            } else {
+                currentInput = '0';
+            }
+            updateDisplay();
+        }
+
+        // 清除全部
+        function clearAll() {
+            resetAll();
+            updateDisplay();
+        }
+
+        // --- 事件绑定 ---
+        // 数字
+        document.getElementById('num0').addEventListener('click', () => inputDigit('0'));
+        document.getElementById('num1').addEventListener('click', () => inputDigit('1'));
+        document.getElementById('num2').addEventListener('click', () => inputDigit('2'));
+        document.getElementById('num3').addEventListener('click', () => inputDigit('3'));
+        document.getElementById('num4').addEventListener('click', () => inputDigit('4'));
+        document.getElementById('num5').addEventListener('click', () => inputDigit('5'));
+        document.getElementById('num6').addEventListener('click', () => inputDigit('6'));
+        document.getElementById('num7').addEventListener('click', () => inputDigit('7'));
+        document.getElementById('num8').addEventListener('click', () => inputDigit('8'));
+        document.getElementById('num9').addEventListener('click', () => inputDigit('9'));
+
+        // 小数点
+        document.getElementById('decimalBtn').addEventListener('click', inputDecimal);
+
+        // 运算符
+        document.getElementById('addBtn').addEventListener('click', () => handleOperator('+'));
+        document.getElementById('subtractBtn').addEventListener('click', () => handleOperator('-'));
+        document.getElementById('multiplyBtn').addEventListener('click', () => handleOperator('*'));
+        document.getElementById('divideBtn').addEventListener('click', () => handleOperator('/'));
+
+        // 等号
+        document.getElementById('equalsBtn').addEventListener('click', calculateEquals);
+
+        // 清除 / 退格
+        document.getElementById('clearBtn').addEventListener('click', clearAll);
+        document.getElementById('backspaceBtn').addEventListener('click', backspace);
+
+        // 初始化显示
+        updateDisplay();
+
+        // 键盘支持 (可选, 提升体验)
+        window.addEventListener('keydown', (e) => {
+            const key = e.key;
+            if (key >= '0' && key <= '9') {
+                e.preventDefault();
+                inputDigit(key);
+            } else if (key === '.') {
+                e.preventDefault();
+                inputDecimal();
+            } else if (key === '+') {
+                e.preventDefault();
+                handleOperator('+');
+            } else if (key === '-') {
+                e.preventDefault();
+                handleOperator('-');
+            } else if (key === '*') {
+                e.preventDefault();
+                handleOperator('*');
+            } else if (key === '/') {
+                e.preventDefault();
+                handleOperator('/');
+            } else if (key === 'Enter' || key === '=') {
+                e.preventDefault();
+                calculateEquals();
+            } else if (key === 'Backspace') {
+                e.preventDefault();
+                backspace();
+            } else if (key === 'Escape' || key === 'c' || key === 'C') {
+                e.preventDefault();
+                clearAll();
+            }
+        });
+    })();
+</script>
+</body>
+</html>
